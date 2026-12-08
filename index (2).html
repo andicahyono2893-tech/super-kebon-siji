@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Super Kebon Siji</title>
+<style>
+:root{--f:18px}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Fredoka','Baloo 2','Comic Sans MS',system-ui,sans-serif;font-size:var(--f);background:#5ec8ff;color:#2b2b4b}
+button,input,select{font:inherit}button{cursor:pointer}
+.noanim *{animation:none!important;transition:none!important}
+.btn3d{background:#ffd23f;border:0;border-radius:18px;padding:.6em 1.3em;font-weight:700;color:#7a3b00;box-shadow:0 7px 0 #d99a00,0 12px 18px #0003;transition:.1s;min-height:48px}
+.btn3d:active{transform:translateY(5px);box-shadow:0 2px 0 #d99a00}
+.btn3d.g{background:#7ee081;color:#14532d;box-shadow:0 7px 0 #3da64a,0 12px 18px #0003}
+.big{font-size:1.5em;padding:.6em 1.6em;animation:pulse 1.6s infinite;background:linear-gradient(#ff7a59,#e63f2a);color:#fff;box-shadow:0 9px 0 #a8200f,0 16px 22px #0004;position:relative;overflow:hidden}
+.big:after{content:"";position:absolute;top:0;left:-60%;width:30%;height:100%;background:#fff6;transform:skewX(-20deg);animation:shine 2.6s infinite}
+@keyframes shine{to{left:130%}}@keyframes pulse{50%{transform:scale(1.05)}}
+@keyframes bob{50%{transform:translateY(-8px)}}@keyframes cloud{from{left:-20%}to{left:110%}}@keyframes walk{from{left:-10%}to{left:105%}}
+#land{position:fixed;inset:0;background:linear-gradient(#5ec8ff,#bdeaff);overflow:hidden;text-align:center}
+.cl{position:absolute;font-size:90px;animation:cloud 50s linear infinite}
+.ground{position:absolute;bottom:0;left:0;right:0;height:18%;background:repeating-linear-gradient(90deg,#c8553d 0 60px,#b34630 60px 62px);border-top:18px solid #5cc24a}
+.walk{position:absolute;bottom:17%;font-size:64px;animation:walk 14s linear infinite}
+.coin{position:absolute;font-size:40px;animation:bob 1.2s infinite}
+.hero{position:relative;z-index:2;padding-top:9vh}
+h1{margin:0;font-size:clamp(2.2rem,8vw,4.5rem);color:#ffd23f;-webkit-text-stroke:3px #7a3b00;text-shadow:0 6px 0 #7a3b00}
+.sub{background:#fff;display:inline-block;padding:.3em 1em;border-radius:99px;font-weight:700;margin:14px 0 28px}
+.tl{position:absolute;top:12px;right:12px;z-index:3;display:flex;gap:8px}
+.ic{width:52px;height:52px;border-radius:50%;border:0;background:#fff;font-size:24px;box-shadow:0 4px 0 #0003}
+#app{display:none;min-height:100vh;background:#e8f7ff}
+header{background:#e63f2a;color:#fff;padding:10px 14px;display:flex;align-items:center;gap:10px}
+header b{flex:1;font-size:1.2em}
+nav{display:flex;overflow-x:auto;gap:6px;padding:8px;background:#fff;position:sticky;top:0;z-index:5;box-shadow:0 2px 6px #0002}
+nav button{white-space:nowrap;border:0;border-radius:12px;padding:.5em .9em;background:#eef;min-height:44px}
+nav button.on{background:#ffd23f;font-weight:700}
+main{max-width:980px;margin:auto;padding:14px}
+.card{background:#fff;border-radius:18px;padding:14px 18px;margin:0 0 12px;box-shadow:0 4px 0 #0001}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:12px}
+.stat{background:#fff;border-radius:18px;padding:12px;text-align:center;box-shadow:0 4px 0 #0001}
+.stat b{display:block;font-size:1.8em;color:#e63f2a}
+table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid #ddd;text-align:left}
+.tw{overflow-x:auto}
+#map{position:relative;height:min(68vh,500px);border-radius:20px;overflow:hidden;background:linear-gradient(#7fd4ff 0 72%,#5cc24a 72% 78%,#c8553d 78%);border:6px solid #fff;touch-action:manipulation}
+#map svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.pt{position:absolute;transform:translate(-50%,-50%);width:56px;height:56px;border-radius:12px;border:3px solid #7a3b00;font-size:22px;padding:0}
+.pt small{position:absolute;bottom:-18px;left:0;right:0;font-size:12px;font-weight:700;color:#2b2b4b}
+.pt.lock{background:#bbb;filter:grayscale(1)}.pt.open{background:#ffd23f;animation:bob 1s infinite}.pt.done{background:#7ee081}.pt.sel{outline:4px solid #e63f2a}
+#me{position:absolute;font-size:40px;transform:translate(-50%,-100%);transition:left .8s,top .8s;pointer-events:none;z-index:3}
+#mod{display:none;position:fixed;inset:0;background:#0007;z-index:20;align-items:center;justify-content:center;padding:14px}
+#mod.on{display:flex}
+.box{background:#fff;border-radius:24px;padding:20px;max-width:520px;width:100%;max-height:92vh;overflow:auto;text-align:center}
+.q{font-size:1.3em;font-weight:700}
+.opt{display:block;width:100%;margin:8px 0;padding:.7em;border-radius:14px;border:3px solid #7ab8ff;background:#f0f8ff;font-weight:700;min-height:52px}
+.opt:active{background:#ffd23f}
+input[type=text],input[type=password],select{width:100%;padding:.6em;border-radius:12px;border:2px solid #aac;margin:6px 0}
+label{display:block;text-align:left;margin:10px 0}
+.err{color:#c0392b;min-height:1.4em}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#2b2b4b;color:#fff;padding:.6em 1.2em;border-radius:99px;z-index:30;display:none}
+.demo{background:#fff3b0;font-size:.75em;text-align:center;padding:4px}
+iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:14px}
+</style>
+</head>
+<body>
+
+<div id="land">
+  <div class="cl" style="top:6%">☁️</div><div class="cl" style="top:22%;animation-duration:70s;animation-delay:-30s">☁️</div>
+  <div class="coin" style="left:12%;top:58%">🪙</div><div class="coin" style="left:82%;top:52%;animation-delay:-.5s">🪙</div><div class="coin" style="left:70%;top:64%;animation-delay:-.9s">⭐</div>
+  <div class="tl"><button class="ic" onclick="info()" aria-label="Pengembang">ℹ️</button><button class="ic" onclick="settings()" aria-label="Pengaturan">⚙️</button></div>
+  <div class="hero">
+    <h1>SUPER<br>KEBON SIJI</h1>
+    <div class="sub">Matematika • Kelas II • Mengenal Angka</div><br>
+    <button class="btn3d big" onclick="sfx.open();loginBox()">▶ MULAI PETUALANGAN</button>
+  </div>
+  <div class="walk">🐃</div><div class="ground"></div>
+</div>
+
+<div id="app">
+  <div class="demo" id="demo" style="display:none"></div>
+  <header><span style="font-size:1.6em">🐃</span><b>Super Kebon Siji</b><span id="who"></span>
+    <button class="ic" style="width:44px;height:44px" onclick="settings()" aria-label="Pengaturan">⚙️</button>
+    <button class="ic" style="width:44px;height:44px" onclick="logout()" aria-label="Keluar">🚪</button></header>
+  <nav id="nav"></nav><main id="main"></main>
+</div>
+<div id="mod"></div><div id="toast"></div>
+
+<script>
+const CONFIG={NAMA:'Super Kebon Siji',SHEET_ID:'1Y8PHU92exq6NKCRpSvO1mx9fWkDTNEkMxgNMo3Acc4Y',
+  URL:'https://script.google.com/macros/s/AKfycbzLYm3LmGy5zD5dVAc1Jx_yOzfc4kByL7iAPont3sIEKY9uHlCKbSYIjdFf8ExBG53X/exec',VIDEO:'',PENGEMBANG:'SDN Kebonsari 01'};
+const $=s=>document.querySelector(s);
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function load(k,d){try{return Object.assign(d,JSON.parse(localStorage.getItem(k)||'{}'))}catch(e){return d}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+const ST=load('kb_set',{vol:.6,nar:false,font:18,red:matchMedia('(prefers-reduced-motion:reduce)').matches});
+let S={user:null,token:'',soal:[],prog:{},konten:[],cfg:{},tab:'home',edit:false,sel:null,hasil:[]};
+function applySet(){document.documentElement.style.setProperty('--f',ST.font+'px');document.body.classList.toggle('noanim',!!ST.red);save('kb_set',ST)}
+applySet();
+
+/* ===== SUARA & PERAYAAN ===== */
+let AC;
+function tone(f,d,t,at){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime+(at||0);
+  o.type=t||'square';o.frequency.value=f;g.gain.setValueAtTime(.12*ST.vol,n);g.gain.linearRampToValueAtTime(0,n+d);o.connect(g);g.connect(AC.destination);o.start(n);o.stop(n+d)}catch(e){}}
+const sfx={click:()=>tone(660,.08),open:()=>{tone(523,.1);tone(784,.2,'sine',.1)},coin:()=>{tone(988,.1);tone(1319,.35,'square',.1)},
+  oops:()=>{tone(330,.2,'triangle');tone(262,.3,'triangle',.18)},win:()=>[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,.22,'square',i*.15))};
+function say(t){if(!ST.nar||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='id-ID';u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+function burst(n){if(ST.red)n=Math.min(n,12);const E=['⭐','🪙','🎉','✨','🎈'];
+  for(let i=0;i<n;i++){const s=document.createElement('span');s.textContent=E[i%5];
+    s.style.cssText='position:fixed;z-index:40;pointer-events:none;font-size:'+(20+Math.random()*20)+'px;left:'+(30+Math.random()*40)+'vw;top:55vh';document.body.appendChild(s);
+    const a=s.animate([{transform:'translate(0,0)',opacity:1},{transform:'translate('+((Math.random()-.5)*600)+'px,'+(-200-Math.random()*300)+'px) rotate('+(Math.random()*360)+'deg)',opacity:0}],{duration:1400+Math.random()*800,easing:'ease-out'});
+    a.onfinish=()=>s.remove()}}
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2200)}
+function modal(h){$('#mod').innerHTML='<div class="box">'+h+'</div>';$('#mod').className='on'}
+function closeM(){$('#mod').className='';sfx.click()}
+
+/* ===== API (server) + MODE DEMO ===== */
+const RAW=[[1,8,72,'Angka setelah 7 adalah …',['6','8','9','10'],'8','Urutannya 7, 8, 9. Setelah 7 adalah 8.'],
+[2,19,46,'Lambang bilangan "dua puluh lima" adalah …',['52','25','205','20'],'25','Dua puluh = 20, ditambah lima = 25.'],
+[3,29,72,'Angka 48 dibaca …',['empat puluh delapan','delapan puluh empat','empat belas','empat ratus delapan'],'empat puluh delapan','4 puluhan dan 8 satuan.'],
+[4,39,42,'Angka puluhan pada 63 adalah …',['3','6','9','60'],'6','Pada 63, angka 6 ada di tempat puluhan.'],
+[5,49,70,'Bilangan 34, 43, dan 29. Yang paling besar adalah …',['34','43','29','Semua sama'],'43','Bandingkan puluhannya dulu: 4 puluhan paling besar.'],
+[6,59,40,'Angka sebelum 50 adalah …',['51','40','49','60'],'49','Sebelum 50 adalah 49.'],
+[7,68,68,'Angka satuan pada 72 adalah …',['7','2','70','72'],'2','Pada 72, angka 2 ada di tempat satuan.'],
+[8,77,40,'12, 15, 18, … Angka selanjutnya adalah …',['19','20','21','22'],'21','Setiap angka bertambah 3. 18 + 3 = 21.'],
+[9,86,68,'Tanda yang tepat: 56 … 65',['<','>','=','+'],'<','56 lebih kecil dari 65, jadi 56 < 65.'],
+[10,91,30,'9 puluhan dan 5 satuan membentuk bilangan …',['59','95','905','90'],'95','9 puluhan = 90, ditambah 5 = 95.']];
+const KON=[['petunjuk','Cara Bermain','1. Masuk dengan NIS dan kelas.\n2. Pilih blok ❓ yang menyala.\n3. Jawab soal. Jawaban benar membuka blok berikutnya.\n4. Kumpulkan bintang sampai ke istana 🏰.'],
+['tujuan','Tujuan Pembelajaran','Setelah bermain, kamu bisa:\n• Membaca dan menulis bilangan sampai 100\n• Menyebutkan nilai puluhan dan satuan\n• Membandingkan dua bilangan\n• Melengkapi barisan bilangan'],
+['materi','Mengenal Bilangan sampai 100','Bilangan 25 terdiri dari 2 puluhan dan 5 satuan.\nDibaca: dua puluh lima.\nTanda < berarti lebih kecil, tanda > berarti lebih besar.\nBarisan loncat 3: 12, 15, 18, 21 …'],
+['referensi','Sumber Belajar','Buku Siswa Matematika Kelas II SD, Kemendikbudristek.'],
+['pengembang','SDN Kebonsari 01','Super Kebon Siji • Matematika Kelas II • Mengenal Angka\nVersi 1.0.0']];
+const DM={soal:RAW.map(r=>({SoalId:'S'+('0'+r[0]).slice(-2),Urutan:r[0],X:r[1],Y:r[2],Pertanyaan:r[3],Opsi:r[4],Kunci:r[5],Pembahasan:r[6],Poin:10})),rows:[]};
+function demo(a,d){
+  if(a==='login'){if(d.username==='198001012005011001'&&d.password==='@1')return{ok:true,token:'d',user:{role:'guru',id:d.username,nama:'Guru Contoh',kelas:'*'}};
+    if(d.username==='1001'&&d.password==='2A')return{ok:true,token:'d',user:{role:'siswa',id:'1001',nama:'Budi',kelas:'2A'}};
+    return{ok:false,error:'Username atau password belum benar.'}}
+  if(a==='getKonten')return{ok:true,konten:KON.map(k=>({Bagian:k[0],Judul:k[1],Isi:k[2]})),config:{VIDEO_URL:CONFIG.VIDEO}};
+  if(a==='getSoal')return{ok:true,soal:DM.soal.map(s=>S.user.role==='guru'?s:{...s,Kunci:undefined,Pembahasan:undefined})};
+  if(a==='getProgress')return{ok:true,rows:DM.rows};
+  if(a==='saveJawaban'){const s=DM.soal.find(x=>x.SoalId===d.soalId),p=DM.rows.filter(x=>x.SoalId===d.soalId).length+1,b=d.jawaban===s.Kunci,
+      bin=b?Math.max(1,4-p):0,t=b||p>=3;DM.rows.push({SoalId:d.soalId,Percobaan:p,Benar:b,Bintang:bin,Skor:b?Math.round(10*bin/3):0});
+    return{ok:true,benar:b,tembus:t,bintang:bin,skor:b?Math.round(10*bin/3):0,pembahasan:t?s.Pembahasan:'',kunci:t&&!b?s.Kunci:''}}
+  if(a==='saveSoal'){d.items.forEach(i=>{const s=DM.soal.find(x=>x.SoalId===i.SoalId);s.X=i.X;s.Y=i.Y});return{ok:true}}
+  if(a==='getHasilSemua')return{ok:true,hasil:[{NIS:'1001',Nama:'Budi',Kelas:'2A',TotalSkor:DM.rows.reduce((x,r)=>x+r.Skor,0),TotalBintang:DM.rows.reduce((x,r)=>x+r.Bintang,0),ProgresPersen:Math.round(DM.rows.filter(r=>r.Benar||r.Percobaan>=3).length*10)}]};
+  if(a==='resetProgress'){DM.rows=[];return{ok:true}}
+  return{ok:false,error:'Aksi tidak dikenal'}}
+async function api(a,d){d=d||{};if(!CONFIG.URL)return demo(a,d);
+  try{const r=await fetch(CONFIG.URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:a,token:S.token,...d})});return await r.json()}
+  catch(e){return{ok:false,error:'Ups, koneksi terputus. Coba lagi ya!'}}}
+
+/* ===== LOGIN ===== */
+function loginBox(){modal('<h2>🎮 Siap Bermain?</h2><label>Username (NIS / NIP)<input type="text" id="u" autocomplete="username" inputmode="numeric"></label><label>Password<input type="password" id="p" autocomplete="current-password"></label><div class="err" id="e"></div><button class="btn3d g" onclick="doLogin()">Masuk</button> <button class="btn3d" onclick="closeM()">Batal</button><p style="font-size:.8em">Siswa: NIS dan kelas. Guru: NIP.</p>');setTimeout(()=>$('#u').focus(),50)}
+async function doLogin(){sfx.click();const r=await api('login',{username:$('#u').value.trim(),password:$('#p').value});
+  if(!r.ok){$('#e').textContent=r.error;sfx.oops();return}
+  S.user=r.user;S.token=r.token;await loadAll();closeM();$('#land').style.display='none';$('#app').style.display='block';
+  $('#who').textContent=S.user.nama;$('#demo').style.display=CONFIG.URL?'none':'block';$('#demo').textContent='Mode Demo: data tidak tersimpan. Isi CONFIG.URL untuk memakai Spreadsheet.';
+  S.tab='home';S.edit=false;render();sfx.coin();say('Halo '+S.user.nama+'! Ayo bermain!')}
+async function loadAll(){const [k,s]=await Promise.all([api('getKonten'),api('getSoal')]);S.konten=k.konten||[];S.cfg=k.config||{};S.soal=s.soal||[];S.prog={};
+  if(S.user.role==='siswa'){const p=await api('getProgress');(p.rows||[]).forEach(x=>S.prog[x.SoalId]={n:x.Percobaan,done:x.Benar===true||x.Percobaan>=3,bintang:x.Bintang,skor:x.Skor})}
+  else{const h=await api('getHasilSemua');S.hasil=h.hasil||[]}}
+function logout(){S.user=null;S.token='';$('#app').style.display='none';$('#land').style.display='block';sfx.click()}
+
+/* ===== TAMPILAN ===== */
+function render(){const g=S.user.role==='guru',vid=S.cfg.VIDEO_URL||CONFIG.VIDEO;
+  const T=[['home','🏠 Beranda'],['petunjuk','📖 Petunjuk'],['tujuan','🎯 Tujuan'],['materi','📚 Materi'],['game','🎮 Asesmen']];
+  if(vid)T.push(['video','🎬 Video']);T.push(['referensi','🔗 Referensi'],['pengembang','👤 Pengembang']);
+  $('#nav').innerHTML=T.map(t=>'<button class="'+(S.tab===t[0]?'on':'')+'" onclick="go(\''+t[0]+'\')">'+t[1]+'</button>').join('');
+  const m=$('#main');
+  if(S.tab==='home')m.innerHTML=g?homeGuru():homeSiswa();
+  else if(S.tab==='game')m.innerHTML=gameView();
+  else if(S.tab==='video'){const id=(String(vid).match(/(?:v=|youtu\.be\/|embed\/)([\w-]{11})/)||[])[1];m.innerHTML='<div class="card">'+(id?'<iframe src="https://www.youtube-nocookie.com/embed/'+id+'" allowfullscreen></iframe>':'Video belum tersedia.')+'</div>'}
+  else m.innerHTML=sec(S.tab);
+  if(S.tab==='game')bindMap()}
+function go(t){sfx.click();S.tab=t;render()}
+function sec(b){const r=S.konten.filter(k=>k.Bagian===b);return r.length?r.map(k=>'<div class="card"><h2>'+esc(k.Judul)+'</h2>'+String(k.Isi).split('\n').map(l=>'<p>'+esc(l)+'</p>').join('')+'</div>').join(''):'<div class="card">Belum ada isi.</div>'}
+function totals(){const v=Object.values(S.prog);return{bin:v.reduce((a,x)=>a+(x.bintang||0),0),skor:v.reduce((a,x)=>a+(x.skor||0),0),done:v.filter(x=>x.done).length}}
+function badge(b){return b>=25?'🥇 Juara Kebon':b>=18?'🥈 Petualang Hebat':'🥉 Pemberani'}
+function homeSiswa(){const t=totals(),n=S.soal.length||1,pc=Math.round(t.done/n*100);
+  return '<h2>Halo, '+esc(S.user.nama)+'! 👋</h2><div class="stats"><div class="stat"><b>'+pc+'%</b>Progres</div><div class="stat"><b>⭐ '+t.bin+'</b>Bintang</div><div class="stat"><b>'+t.skor+'</b>Skor</div><div class="stat"><b>'+(t.done>=n?badge(t.bin).split(' ')[0]:'🔒')+'</b>Lencana</div></div><button class="btn3d big" onclick="go(\'game\')">'+(t.done?'▶ Lanjutkan':'▶ Mulai')+'</button>'}
+function homeGuru(){const h=S.hasil,av=h.length?Math.round(h.reduce((a,x)=>a+Number(x.TotalSkor),0)/h.length):0;
+  return '<h2>Dashboard Guru</h2><div class="stats"><div class="stat"><b>'+h.length+'</b>Siswa bermain</div><div class="stat"><b>'+av+'</b>Rata-rata skor</div><div class="stat"><b>'+S.soal.length+'</b>Soal</div></div><div class="card tw"><h3>Hasil Siswa</h3><table><tr><th>Nama</th><th>Kelas</th><th>Skor</th><th>⭐</th><th>Progres</th><th></th></tr>'+
+  (h.map(x=>'<tr><td>'+esc(x.Nama)+'</td><td>'+esc(x.Kelas)+'</td><td>'+esc(x.TotalSkor)+'</td><td>'+esc(x.TotalBintang)+'</td><td>'+esc(x.ProgresPersen)+'%</td><td><button class="btn3d" style="padding:.2em .7em;min-height:36px" onclick="resetNis(\''+esc(x.NIS)+'\')">Reset</button></td></tr>').join('')||'<tr><td colspan="6">Belum ada data.</td></tr>')+'</table></div><div class="card">Atur titik soal di menu <b>🎮 Asesmen</b>, lalu tekan <b>Atur titik</b>. Isi materi dapat diubah langsung di sheet <b>Konten</b>.</div>'}
+function resetNis(n){modal('<h3>Reset progres siswa '+esc(n)+'?</h3><button class="btn3d" onclick="doResetNis(\''+esc(n)+'\')">Ya, reset</button> <button class="btn3d g" onclick="closeM()">Batal</button>')}
+async function doResetNis(n){await api('resetProgress',{nis:n});await loadAll();closeM();render();toast('Progres direset')}
+
+/* ===== PETA GAME ===== */
+function st(i){const p=S.prog[S.soal[i].SoalId];if(p&&p.done)return'done';return(S.edit||i===0||(S.prog[S.soal[i-1].SoalId]||{}).done)?'open':'lock'}
+function gameView(){const g=S.user.role==='guru';let ci=S.soal.findIndex(s=>!(S.prog[s.SoalId]||{}).done);if(ci<0)ci=S.soal.length-1;const c=S.soal[ci]||{X:5,Y:70};
+  const tools=g?'<div style="margin-bottom:8px"><button class="btn3d" onclick="S.edit=!S.edit;S.sel=null;render()">'+(S.edit?'✅ Selesai atur':'✏️ Atur titik')+'</button> '+(S.edit?'<button class="btn3d g" onclick="saveTitik()">💾 Simpan titik</button> <small>Pilih blok, lalu ketuk peta untuk memindahkan.</small>':'<small>Mode pratinjau: klik blok untuk melihat soal dan kunci.</small>')+'</div>':'';
+  return tools+'<div id="map"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="'+S.soal.map(s=>s.X+','+s.Y).join(' ')+'" fill="none" stroke="#fff" stroke-width=".8" stroke-dasharray="2 2"/></svg>'+
+  S.soal.map((s,i)=>{const k=st(i),p=S.prog[s.SoalId]||{},last=i===S.soal.length-1;
+    return '<button class="pt '+k+(S.sel===i?' sel':'')+'" style="left:'+s.X+'%;top:'+s.Y+'%" data-i="'+i+'" aria-label="Soal '+(i+1)+'">'+(k==='lock'?'🔒':k==='done'?'⭐':last?'🏰':'❓')+'<small>'+(k==='done'?'⭐'.repeat(p.bintang||0)||'✔':(i+1))+'</small></button>'}).join('')+
+  '<div id="me" style="left:'+c.X+'%;top:'+(c.Y-5)+'%">🐃</div></div>'}
+function bindMap(){const m=$('#map');m.onclick=e=>{const b=e.target.closest('.pt');if(b)return pick(+b.dataset.i);
+  if(S.edit&&S.sel!=null){const r=m.getBoundingClientRect();S.soal[S.sel].X=Math.round((e.clientX-r.left)/r.width*1000)/10;S.soal[S.sel].Y=Math.round((e.clientY-r.top)/r.height*1000)/10;render()}}}
+async function saveTitik(){const r=await api('saveSoal',{items:S.soal.map(s=>({SoalId:s.SoalId,X:s.X,Y:s.Y}))});toast(r.ok?'Titik tersimpan ✅':r.error)}
+function pick(i){sfx.click();if(S.edit){S.sel=i;render();return}const k=st(i);
+  if(k==='lock'){sfx.oops();toast('Jawab blok sebelumnya dulu ya! 🔒');return}
+  if(k==='done'){toast('Blok ini sudah selesai ⭐');return}ask(i)}
+function ask(i,note){const s=S.soal[i],g=S.user.role==='guru';
+  modal('<div style="font-size:2.4em">❓</div><h3>Soal '+(i+1)+' dari '+S.soal.length+'</h3>'+(note?'<p style="color:#e67e22;font-weight:700">'+note+'</p>':'')+'<p class="q">'+esc(s.Pertanyaan)+'</p>'+
+  s.Opsi.map((o,k)=>'<button class="opt" onclick="jawab('+i+','+k+')">'+esc(o)+'</button>').join('')+(g?'<p><b>Kunci:</b> '+esc(s.Kunci)+'<br>'+esc(s.Pembahasan)+'</p>':'')+'<button class="btn3d" onclick="closeM()">Tutup</button>');say(s.Pertanyaan)}
+async function jawab(i,k){const s=S.soal[i];if(S.user.role==='guru'){toast(s.Opsi[k]===s.Kunci?'Benar ✅':'Bukan kunci');return}sfx.click();
+  const r=await api('saveJawaban',{soalId:s.SoalId,jawaban:s.Opsi[k]});if(!r.ok){toast(r.error);return}
+  const p=S.prog[s.SoalId]||{n:0};S.prog[s.SoalId]={n:p.n+1,done:r.tembus,bintang:r.bintang,skor:r.skor};
+  if(r.benar){sfx.coin();burst(40);const P=['Hebat! 🎉','Kamu keren! 🌟','Pintar sekali! 👏'][Math.floor(Math.random()*3)];say(P);
+    modal('<div style="font-size:3em">🌟</div><h2>'+P+'</h2><p>Kamu dapat '+'⭐'.repeat(r.bintang)+'</p><p>'+esc(r.pembahasan)+'</p><button class="btn3d g" onclick="next()">Lanjut ▶</button>')}
+  else if(r.tembus){sfx.oops();say('Tidak apa-apa, ayo lanjut!');modal('<div style="font-size:3em">🤗</div><h2>Tidak apa-apa!</h2><p>Jawaban yang tepat: <b>'+esc(r.kunci)+'</b></p><p>'+esc(r.pembahasan)+'</p><button class="btn3d g" onclick="next()">Ayo lanjut ▶</button>')}
+  else{sfx.oops();say('Hampir benar, ayo coba lagi!');ask(i,'Hampir benar, ayo coba lagi! 💪')}}
+function next(){$('#mod').className='';render();const t=totals();if(t.done>=S.soal.length)win()}
+function win(){sfx.win();burst(90);const t=totals();say('Selamat! Kamu sampai di istana!');
+  modal('<div style="font-size:4em">🏰</div><h2>Selamat, '+esc(S.user.nama)+'!</h2><p>Kamu sampai di istana!</p><p style="font-size:1.4em">⭐ '+t.bin+' bintang • Skor '+t.skor+'</p><p style="font-size:1.6em">'+badge(t.bin)+'</p><button class="btn3d g" onclick="closeM()">Hore! 🎉</button>')}
+
+/* ===== PENGATURAN & INFO ===== */
+function settings(){const stu=S.user&&S.user.role==='siswa';
+  modal('<h2>⚙️ Pengaturan</h2><label>🔊 Volume<input type="range" min="0" max="1" step=".1" value="'+ST.vol+'" oninput="ST.vol=+this.value;applySet();sfx.click()"></label>'+
+  '<label><input type="checkbox" '+(ST.nar?'checked':'')+' onchange="ST.nar=this.checked;applySet()"> 🗣️ Bacakan soal</label>'+
+  '<label>🔤 Ukuran huruf<select onchange="ST.font=+this.value;applySet()">'+[[16,'Kecil'],[18,'Sedang'],[22,'Besar']].map(o=>'<option value="'+o[0]+'"'+(ST.font===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></label>'+
+  '<label><input type="checkbox" '+(ST.red?'checked':'')+' onchange="ST.red=this.checked;applySet()"> 🐢 Kurangi animasi</label>'+
+  (stu?'<button class="btn3d" onclick="resetMe()">🔄 Reset progres</button> ':'')+'<button class="btn3d g" onclick="closeM()">Selesai</button>')}
+function resetMe(){modal('<h3>Mulai lagi dari awal?</h3><p>Semua bintang dan skor akan dihapus.</p><button class="btn3d" onclick="doResetMe()">Ya, ulang</button> <button class="btn3d g" onclick="closeM()">Batal</button>')}
+async function doResetMe(){await api('resetProgress');await loadAll();closeM();render();toast('Progres direset')}
+function info(){modal('<h2>🐃 Super Kebon Siji</h2><p>Matematika Kelas II • Mengenal Angka</p><p>Dikembangkan oleh <b>'+esc(CONFIG.PENGEMBANG)+'</b></p><button class="btn3d g" onclick="closeM()">Tutup</button>')}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&window.speechSynthesis)speechSynthesis.cancel()});
+</script>
+</body>
+</html>
